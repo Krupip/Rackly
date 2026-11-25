@@ -22,8 +22,8 @@ class AdminController extends Controller
         $terkonfirmasiCount = Booking::where('status', 'dp_lunas')->count();
         $bookingSuksesCount = $selesaiCount + $terkonfirmasiCount;
 
-        // 2. Pendapatan diterima (paid_amount)
-        $totalRevenue = Booking::whereIn('status', ['lunas', 'dp_lunas'])->sum('paid_amount');
+        // 2. Pendapatan diterima (paid_amount) termasuk DP non-refundable dari no-show
+        $totalRevenue = Booking::whereIn('status', ['lunas', 'dp_lunas', 'no_show'])->sum('paid_amount');
 
         // 3. Menunggu pembayaran
         $pendingBookings = Booking::where('status', 'pending')->get();
@@ -79,9 +79,9 @@ class AdminController extends Controller
                 ->with('success', "Pelunasan untuk Booking #{$booking->id} sudah berstatus lunas.");
         }
 
-        if ($booking->status !== 'dp_lunas') {
+        if (!in_array($booking->status, ['dp_lunas', 'no_show'])) {
             return redirect()->route('admin.bookings')
-                ->with('error', 'Hanya pesanan berstatus "DP Lunas" yang bisa dikonfirmasi pelunasannya.');
+                ->with('error', 'Hanya pesanan berstatus "DP Lunas" atau "No Show" yang bisa dikonfirmasi pelunasannya.');
         }
 
         $sisaPembayaran = $booking->total_price - $booking->dp_amount;
@@ -197,7 +197,7 @@ class AdminController extends Controller
         $selesaiCount = Booking::where('status', 'lunas')->count();
         $terkonfirmasiCount = Booking::where('status', 'dp_lunas')->count();
         $bookingSuksesCount = $selesaiCount + $terkonfirmasiCount;
-        $totalRevenue = Booking::whereIn('status', ['lunas', 'dp_lunas'])->sum('paid_amount');
+        $totalRevenue = Booking::whereIn('status', ['lunas', 'dp_lunas', 'no_show'])->sum('paid_amount');
 
         $pendingBookings = Booking::where('status', 'pending')->get();
         $pendingCount = $pendingBookings->count();

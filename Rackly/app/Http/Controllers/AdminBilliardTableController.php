@@ -30,10 +30,12 @@ class AdminBilliardTableController extends Controller
     {
         // 1. Validasi inputan agar tidak ada yang kosong atau salah format
         $request->validate([
-            'table_number' => 'required|string|max:255',
+            'table_number' => 'required|string|max:255|unique:billiard_tables,table_number',
             'type' => 'required|string|max:255',
             'price_per_hour' => 'required|integer|min:0',
             'is_active' => 'required|boolean',
+        ], [
+            'table_number.unique' => 'Nomor meja sudah terdaftar. Gunakan nomor meja yang berbeda.',
         ]);
 
         // 2. Simpan ke database

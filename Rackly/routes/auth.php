@@ -7,13 +7,26 @@ use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Auth\VerifyRegistrationOtpController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])
+        ->middleware('throttle:5,1');
+
+    Route::get('verify-otp', [VerifyRegistrationOtpController::class, 'create'])
+        ->name('verification.otp');
+
+    Route::post('verify-otp', [VerifyRegistrationOtpController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('verification.otp.verify');
+
+    Route::post('verify-otp/resend', [VerifyRegistrationOtpController::class, 'resend'])
+        ->middleware('throttle:3,1')
+        ->name('verification.otp.resend');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

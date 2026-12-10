@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\PendingRegistration;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
+use App\Notifications\RegistrationOtpNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -36,16 +37,24 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        $code = (string) random_int(100000, 999999);
 
-        event(new Registered($user));
+        $pending = PendingRegistration::updateOrCreate(
+            ['email' => $request->email],
+            [
+                'name' => $request->name,
+                'password' => Hash::make($request->password),
+                'otp_hash' => Hash::make($code),
+                'expires_at' => now()->addMinutes(10),
+                'attempt_count' => 0,
+            ],
+        );
 
-        Auth::login($user);
+        $request->session()->put('registration_email', $pending->email);
 
-        return redirect(route('dashboard', absolute: false));
+        Notification::route('mail', $pending->email)
+            ->notify(new RegistrationOtpNotification($code));
+
+        return redirect()->route('verification.otp');
     }
 }

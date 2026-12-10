@@ -117,6 +117,11 @@
                             @error('password')
                                 <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                             @enderror
+                            <div class="mt-2 text-right">
+                                <a href="{{ route('password.request') }}" class="text-sm font-semibold text-brand-green hover:underline">
+                                    Lupa kata sandi?
+                                </a>
+                            </div>
                         </div>
 
                         {{-- Remember Me --}}

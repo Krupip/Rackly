@@ -740,11 +740,19 @@
                     this.pollingTimer = setInterval(() => {
                         this.fetchTables();
                     }, 12000);
+
+                    // Langsung sinkronkan saat pengguna kembali ke tab beranda
+                    document.addEventListener('visibilitychange', () => {
+                        if (!document.hidden) {
+                            this.fetchTables();
+                        }
+                    });
                 },
 
                 async fetchTables() {
                     try {
-                        const res = await fetch('{{ route('realtime.tables') }}', {
+                        const res = await fetch('{{ route('realtime.tables', [], false) }}', {
+                            cache: 'no-store',
                             headers: { 'Accept': 'application/json' }
                         });
                         if (res.ok) {

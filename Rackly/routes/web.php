@@ -12,7 +12,7 @@ use App\Http\Controllers\HomeController;
 
 // Rute Beranda
 Route::get('/', [HomeController::class, 'index'])->name('dashboard');
-Route::get('/api/realtime/tables', [HomeController::class, 'realtimeTables'])->name('realtime.tables');
+Route::get('/realtime/tables', [HomeController::class, 'realtimeTables'])->name('realtime.tables');
 
 // Rute Riwayat Booking User
 Route::get('/booking-history', [BookingController::class, 'history'])

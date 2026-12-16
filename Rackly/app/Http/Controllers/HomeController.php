@@ -73,10 +73,10 @@ class HomeController extends Controller
 
         return response()->json([
             'status'           => 'success',
-            'tables'           => $tables,
-            'existingBookings' => $existingBookings,
+            'tables'           => $tables->values(),
+            'existingBookings' => $existingBookings->values(),
             'count'            => $tables->count(),
             'timestamp'        => $now->toIso8601String(),
-        ]);
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 }

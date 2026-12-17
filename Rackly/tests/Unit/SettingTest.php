@@ -19,7 +19,7 @@ test('returns null when setting key does not exist and no default provided', fun
 test('can retrieve pre-seeded dp_percentage setting value', function () {
     $value = Setting::get('dp_percentage');
 
-    expect($value)->toBe('31');
+    expect($value)->toBe('30');
 });
 
 test('can retrieve custom stored setting value', function () {

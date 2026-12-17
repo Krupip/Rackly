@@ -1,0 +1,37 @@
+name: CI/CD - Test & Deploy to Vercel
+
+on:
+  push:
+    branches: [ main, v1.0_dev ]
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, pdo_sqlite, sqlite3
+
+      - name: Install Composer dependencies
+        working-directory: ./Rackly
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare .env for testing
+        working-directory: ./Rackly
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run Unit & Feature Tests
+        working-directory: ./Rackly
+        run: php artisan test
+
+      - name: Trigger Vercel Build & Deploy (Only if Tests Passed)
+        if: success() && github.ref == 'refs/heads/main'
+        run: curl -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"
